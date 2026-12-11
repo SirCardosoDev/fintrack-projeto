@@ -1,6 +1,6 @@
 # 💰 FinTrack
 
-![CI](https://github.com/SEU-USUARIO/fintrack-api/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/SirCardosoDev/fintrack-api/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.167-009688)
 ![React](https://img.shields.io/badge/React-19-61dafb)
