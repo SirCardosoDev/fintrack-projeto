@@ -1,13 +1,30 @@
-# 💰 FinTrack API
+# 💰 FinTrack
 
 ![CI](https://github.com/SEU-USUARIO/fintrack-api/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.167-009688)
+![React](https://img.shields.io/badge/React-19-61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
-API REST para controle de finanças pessoais: cadastro de usuários com autenticação JWT,
-registro de receitas e despesas e relatórios mensais por categoria.
+Aplicação full-stack para controle de finanças pessoais: API REST em **FastAPI** com
+autenticação JWT e um painel em **React + TypeScript** com resumo mensal, gráfico de
+despesas por categoria e gerenciamento de transações.
+
+![Painel do FinTrack](docs/dashboard.png)
 
 ## ✨ Funcionalidades
+
+**Front-end (React)**
+
+- Login e cadastro, com sessão persistida e logout automático quando o token expira
+- Painel mensal com navegação entre meses: receitas, despesas e saldo
+- Gráfico de barras de despesas por categoria, com percentual ao passar o mouse ou focar pelo teclado
+- Cadastro, edição e exclusão de transações; aceita valores no formato brasileiro (`1.234,56`)
+- Filtro por tipo e paginação
+- Tema claro/escuro automático (segue o sistema) e layout responsivo
+- Acessibilidade: rótulos em todos os campos, foco visível, estado do saldo indicado em texto e não só por cor
+
+**Back-end (API)**
 
 - **Autenticação JWT** (registro, login, rota `/auth/me`), senhas com hash PBKDF2-SHA256 + salt
 - **CRUD de transações** com validação (valores positivos, 2 casas decimais, tipos fixos)
@@ -19,6 +36,12 @@ registro de receitas e despesas e relatórios mensais por categoria.
 ## 🏗️ Arquitetura
 
 ```
+frontend/            # SPA em React + TypeScript (Vite)
+├── src/api/         # cliente HTTP tipado e tipos que espelham a API
+├── src/auth/        # contexto de autenticação (React Context)
+├── src/components/  # gráfico, formulário, tabela, indicadores
+├── src/pages/       # Login e Dashboard
+└── nginx.conf       # serve o build e faz proxy de /api para a API
 app/
 ├── main.py          # criação da aplicação e registro das rotas
 ├── config.py        # configuração via variáveis de ambiente (12-factor)
@@ -41,6 +64,9 @@ tests/               # testes de integração com banco em memória
 | SQLite em testes, PostgreSQL no Docker | Testes rápidos e isolados; produção com banco robusto |
 | 404 para recursos de outros usuários | Evita enumeração de IDs |
 | Container roda como usuário sem privilégios | Boa prática de segurança |
+| Front-end chama `/api` (proxy no Vite e no nginx) | Mesma origem: dispensa CORS e simplifica o deploy |
+| Gráfico feito com HTML/CSS, sem biblioteca | Bundle menor; os dados ficam numa `<table>` legível por leitores de tela |
+| Formulário remontado via `key` ao trocar a edição | Evita estado "preso" de uma transação anterior |
 
 ## 🚀 Como executar
 
@@ -51,27 +77,41 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Acesse a documentação em http://localhost:8000/docs
+- Aplicação: http://localhost:3000
+- Documentação da API (Swagger): http://localhost:8000/docs
 
 ### Localmente
 
 ```bash
+# Terminal 1 — API
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
+
+# Terminal 2 — front-end
+cd frontend
+npm install
+npm run dev        # http://localhost:5173 (repassa /api para a porta 8000)
 ```
 
-Sem `.env`, a aplicação usa SQLite local (`fintrack.db`).
+Sem `.env`, a API usa SQLite local (`fintrack.db`).
 
 ## 🧪 Testes e qualidade
 
 ```bash
-pytest          # 16 testes de integração
-ruff check .    # lint
-ruff format .   # formatação
+# API
+pytest              # 16 testes de integração
+ruff check .        # lint
+ruff format .       # formatação
+
+# Front-end
+cd frontend
+npm test            # 17 testes (Vitest + Testing Library)
+npm run typecheck   # TypeScript em modo strict
 ```
 
-O pipeline de CI (GitHub Actions) roda lint, testes e build da imagem Docker a cada push e pull request.
+O pipeline de CI (GitHub Actions) roda lint, testes e typecheck dos dois lados e gera as duas
+imagens Docker a cada push e pull request.
 
 ## 📡 Exemplo de uso
 
@@ -109,6 +149,8 @@ Resposta:
 - [ ] Orçamentos mensais por categoria com alertas
 - [ ] Importação de extratos (CSV/OFX)
 - [ ] Deploy (Render, Fly.io ou AWS) com link público
+- [ ] Testes end-to-end com Playwright
+- [ ] Gráfico de evolução do saldo ao longo dos meses
 
 ## 📄 Licença
 
